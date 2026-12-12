@@ -253,6 +253,10 @@ export default function TDSRateChartPage() {
     }
   };
 
+  const handleDownloadPdf = () => {
+    window.print();
+  };
+
   // Every word typed must match somewhere in the row, e.g. "194c contractor" or "rent 10%".
   const filteredRows = useMemo(() => {
     const terms = normalize(query).split(/\s+/).filter(Boolean);
@@ -287,68 +291,320 @@ export default function TDSRateChartPage() {
           'radial-gradient(circle at top left, rgba(37, 99, 235, 0.25), transparent 32%), linear-gradient(135deg, #07111f 0%, #0f172a 45%, #111827 100%)',
       }}
     >
+      <style>{`
+        @media print {
+          @page {
+            size: A4 landscape;
+            margin: 8mm;
+          }
+
+          .no-print {
+            display: none !important;
+          }
+
+          body,
+          .tds-pdf-root {
+            background: #ffffff !important;
+            color: #111827 !important;
+          }
+
+          .tds-pdf-content {
+            padding: 0 !important;
+          }
+
+          .tds-pdf-title {
+            color: #111827 !important;
+            background: none !important;
+            -webkit-text-fill-color: #111827 !important;
+          }
+
+          .tds-pdf-muted {
+            color: #374151 !important;
+          }
+
+          .tds-pdf-table-paper {
+            background: #ffffff !important;
+            border: 1px solid #9ca3af !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+          }
+
+          .tds-pdf-table-paper th {
+            background: #e5e7eb !important;
+            color: #111827 !important;
+            border: 1px solid #9ca3af !important;
+            font-size: 10px !important;
+            padding: 6px !important;
+          }
+
+          .tds-pdf-table-paper td,
+          .tds-pdf-table-paper th[scope="row"] {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border: 1px solid #d1d5db !important;
+            font-size: 10px !important;
+            padding: 6px !important;
+          }
+
+          .tds-pdf-table-paper tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+
+          .tds-pdf-alert {
+            background: #f8fafc !important;
+            color: #111827 !important;
+            border: 1px solid #9ca3af !important;
+            backdrop-filter: none !important;
+          }
+        }
+      `}</style>
+
       {/* Content */}
-      <Box sx={{ position: 'relative', zIndex: 1, p: { xs: 2, sm: 3, md: 4 } }}>
-        {/* Back button */}
-        <Button
-          onClick={handleBack}
-          variant="outlined"
-          size="small"
-          aria-label="Go back"
-          sx={{
-            mb: 2,
-            px: 2,
-            color: '#dbeafe',
-            textTransform: 'none',
-            borderRadius: 3,
-            borderColor: galaxy.border,
-            backgroundColor: 'rgba(255, 255, 255, 0.07)',
-            backdropFilter: 'blur(6px)',
-            '&:hover': {
-              borderColor: '#60a5fa',
-              backgroundColor: 'rgba(96, 165, 250, 0.18)',
-              boxShadow: '0 0 18px rgba(96, 165, 250, 0.4)',
-            },
-          }}
-        >
-          ← Back
-        </Button>
-
-        {/* TDS Rates / Surcharge Rates toggle */}
-        <Box sx={{ display: 'flex', gap: 1.5, mb: 3 }}>
-          <Button
-            onClick={() => setView('tds')}
-            variant={view === 'tds' ? 'contained' : 'outlined'}
-            disableElevation
-            sx={toggleButtonSx(view === 'tds')}
+      <Box className="tds-pdf-root" sx={{ position: 'relative', zIndex: 1 }}>
+        <Box className="tds-pdf-content" sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
+          {/* Top bar: Back button + Download PDF button */}
+          <Box
+            className="no-print"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+              mb: 2,
+            }}
           >
-            TDS Rates
-          </Button>
-          <Button
-            onClick={() => setView('surcharge')}
-            variant={view === 'surcharge' ? 'contained' : 'outlined'}
-            disableElevation
-            sx={toggleButtonSx(view === 'surcharge')}
-          >
-            Surcharge Rates
-          </Button>
-        </Box>
-
-        {view === 'tds' ? (
-          <>
-            {/* Heading + search bar */}
-            <Box
+            <Button
+              onClick={handleBack}
+              variant="outlined"
+              size="small"
+              aria-label="Go back"
               sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 2,
-                mb: 3,
+                px: 2,
+                color: '#dbeafe',
+                textTransform: 'none',
+                borderRadius: 3,
+                borderColor: galaxy.border,
+                backgroundColor: 'rgba(255, 255, 255, 0.07)',
+                backdropFilter: 'blur(6px)',
+                '&:hover': {
+                  borderColor: '#60a5fa',
+                  backgroundColor: 'rgba(96, 165, 250, 0.18)',
+                  boxShadow: '0 0 18px rgba(96, 165, 250, 0.4)',
+                },
               }}
             >
-              <Box>
+              ← Back
+            </Button>
+
+            <Button
+              onClick={handleDownloadPdf}
+              variant="contained"
+              size="small"
+              disableElevation
+              aria-label="Download PDF"
+              sx={{
+                px: 2.5,
+                py: 0.75,
+                color: '#ffffff',
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 3,
+                background: galaxy.headGradient,
+                border: `1px solid ${galaxy.border}`,
+                boxShadow: '0 0 20px rgba(37, 99, 235, 0.35)',
+                '&:hover': {
+                  borderColor: '#60a5fa',
+                  boxShadow: '0 0 24px rgba(96, 165, 250, 0.5)',
+                },
+              }}
+            >
+              ⬇ Download PDF
+            </Button>
+          </Box>
+
+          {/* TDS Rates / Surcharge Rates toggle */}
+          <Box className="no-print" sx={{ display: 'flex', gap: 1.5, mb: 3 }}>
+            <Button
+              onClick={() => setView('tds')}
+              variant={view === 'tds' ? 'contained' : 'outlined'}
+              disableElevation
+              sx={toggleButtonSx(view === 'tds')}
+            >
+              TDS Rates
+            </Button>
+            <Button
+              onClick={() => setView('surcharge')}
+              variant={view === 'surcharge' ? 'contained' : 'outlined'}
+              disableElevation
+              sx={toggleButtonSx(view === 'surcharge')}
+            >
+              Surcharge Rates
+            </Button>
+          </Box>
+
+          {view === 'tds' ? (
+            <>
+              {/* Heading + search bar */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                  mb: 3,
+                }}
+              >
+                <Box>
+                  <Typography
+                    className="tds-pdf-title"
+                    variant="h4"
+                    component="h1"
+                    sx={{
+                      fontWeight: 700,
+                      background: 'linear-gradient(90deg, #bfdbfe 0%, #60a5fa 55%, #67e8f9 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                  >
+                    TDS Rate Chart
+                  </Typography>
+                  <Typography className="tds-pdf-muted" variant="body2" sx={{ mt: 0.5, color: galaxy.muted }}>
+                    Income-tax Act, 2025 sections (old Income-tax Act, 1961 sections shown for reference)
+                  </Typography>
+                </Box>
+
+                <TextField
+                  className="no-print"
+                  type="search"
+                  size="small"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search section, nature of payment, rate..."
+                  inputProps={{ 'aria-label': 'Search TDS rate chart' }}
+                  sx={{
+                    width: { xs: '100%', sm: 380 },
+                    '& .MuiOutlinedInput-root': {
+                      color: '#fff',
+                      borderRadius: 3,
+                      backgroundColor: 'rgba(255, 255, 255, 0.07)',
+                      backdropFilter: 'blur(6px)',
+                      '& fieldset': { borderColor: galaxy.border },
+                      '&:hover fieldset': { borderColor: '#60a5fa' },
+                      '&.Mui-focused fieldset': { borderColor: '#60a5fa', borderWidth: 1 },
+                      '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(96, 165, 250, 0.28), 0 0 24px rgba(96, 165, 250, 0.35)' },
+                    },
+                    '& input::placeholder': { color: 'rgba(226, 232, 240, 0.6)', opacity: 1 },
+                    '& input[type="search"]::-webkit-search-cancel-button': { filter: 'invert(1)', cursor: 'pointer' },
+                  }}
+                />
+              </Box>
+
+              <Typography className="tds-pdf-muted" variant="caption" sx={{ display: 'block', mb: 1, color: galaxy.muted }}>
+                Showing {filteredRows.length} of {allRows.length} rows
+              </Typography>
+
+              <TableContainer
+                className="tds-pdf-table-paper"
+                component={Paper}
+                sx={{
+                  backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                  backdropFilter: 'blur(10px)',
+                  border: `1px solid ${galaxy.border}`,
+                  borderRadius: 3,
+                  boxShadow: '0 0 40px rgba(37, 99, 235, 0.25)',
+                }}
+              >
+                <Table sx={{ minWidth: 100}} aria-label="TDS rate chart">
+                  <TableHead sx={{ background: galaxy.headGradient }}>
+                    <TableRow>
+                      <StyledTableCell align="center">Section Code</StyledTableCell>
+                      <StyledTableCell align="center">
+                        Old Section
+                        <br />
+                        (Income-tax Act, 1961)
+                      </StyledTableCell>
+                      <StyledTableCell align="center">
+                        New Section
+                        <br />
+                        (Income-tax Act, 2025)
+                      </StyledTableCell>
+                      <StyledTableCell>Nature of Payment Made To Residents (Section - Description)</StyledTableCell>
+                      <StyledTableCell align="center">Threshold (₹)</StyledTableCell>
+                      <StyledTableCell align="center">Individual / HUF</StyledTableCell>
+                      <StyledTableCell align="center">Other than Individual / HUF</StyledTableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {filteredRows.length === 0 ? (
+                      <StyledTableRow>
+                        <StyledTableCell colSpan={7} align="center" sx={{ py: 5, color: galaxy.muted }}>
+                          No results found for "{query}". Try a section number (e.g. 194C) or a keyword (e.g. rent).
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    ) : (
+                      filteredRows.map((row) => (
+                        <StyledTableRow key={row.id}>
+                          <StyledTableCell component="th" scope="row" align="center" sx={{ color: '#ffffff', fontWeight: 700 }}>
+                            {row.code}
+                          </StyledTableCell>
+                          <StyledTableCell align="center" sx={{ color: galaxy.oldSection, fontWeight: 600 }}>
+                            {row.old}
+                          </StyledTableCell>
+                          <StyledTableCell align="center" sx={{ color: galaxy.newSection }}>
+                            {row.sec}
+                          </StyledTableCell>
+                          <StyledTableCell sx={multiline}>{row.nature}</StyledTableCell>
+                          <StyledTableCell align="center" sx={multiline}>
+                            {formatThreshold(row.threshold)}
+                          </StyledTableCell>
+                          <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
+                            {row.ind}
+                          </StyledTableCell>
+                          <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
+                            {row.other}
+                          </StyledTableCell>
+                        </StyledTableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+
+              <Alert
+                className="tds-pdf-alert"
+                severity="info"
+                sx={{
+                  mt: 3,
+                  color: '#e0f2fe',
+                  backgroundColor: 'rgba(56, 189, 248, 0.10)',
+                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                  backdropFilter: 'blur(6px)',
+                  '& .MuiAlert-icon': { color: '#38bdf8' },
+                }}
+              >
+                <AlertTitle>Note :- Tax Rates where PAN is Invalid/Inoperative/Not Available.</AlertTitle>
+                Section 397 of Income-tax Act, 2025 provides that irrespective of anything contained in any other provision
+                of this Act, every person, entitled to receive any amount on which tax is deductible, shall furnish his valid
+                Permanent Account Number to the person responsible for deducting tax, in case of failing tax shall be
+                deducted at the higher of the following rates, namely:-
+                <br />
+                (i) at the rate specified in the relevant provision of this Act; or
+                <br />
+                (ii) at the rate or rates in force; or
+                <br />
+                (iii) at the rate of 5% where tax is required to be deducted under section 393(1) [Table: Sl. No. 8(ii) or
+                8(v)]; or 20% in any other case;
+              </Alert>
+            </>
+          ) : (
+            <>
+              {/* Heading */}
+              <Box sx={{ mb: 3 }}>
                 <Typography
+                  className="tds-pdf-title"
                   variant="h4"
                   component="h1"
                   sx={{
@@ -359,213 +615,73 @@ export default function TDSRateChartPage() {
                     backgroundClip: 'text',
                   }}
                 >
-                  TDS Rate Chart
+                  Surcharge Rate Chart
                 </Typography>
-                <Typography variant="body2" sx={{ mt: 0.5, color: galaxy.muted }}>
-                  Income-tax Act, 2025 sections (old Income-tax Act, 1961 sections shown for reference)
+                <Typography className="tds-pdf-muted" variant="body2" sx={{ mt: 0.5, color: galaxy.muted }}>
+                  FY 2026-27 — Form 144, Deductee Category (Non-Resident). "Yes" = deductee opting out of the
+                  taxation regime u/s 202(7) (Old Tax Regime); "No" = deductee not opting out (New Tax Regime).
                 </Typography>
               </Box>
 
-              <TextField
-                type="search"
-                size="small"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search section, nature of payment, rate..."
-                inputProps={{ 'aria-label': 'Search TDS rate chart' }}
+              <Typography className="tds-pdf-muted" variant="caption" sx={{ display: 'block', mb: 1, color: galaxy.muted }}>
+                Showing {surchargeRows.length} rows
+              </Typography>
+
+              <TableContainer
+                className="tds-pdf-table-paper"
+                component={Paper}
                 sx={{
-                  width: { xs: '100%', sm: 380 },
-                  '& .MuiOutlinedInput-root': {
-                    color: '#fff',
-                    borderRadius: 3,
-                    backgroundColor: 'rgba(255, 255, 255, 0.07)',
-                    backdropFilter: 'blur(6px)',
-                    '& fieldset': { borderColor: galaxy.border },
-                    '&:hover fieldset': { borderColor: '#60a5fa' },
-                    '&.Mui-focused fieldset': { borderColor: '#60a5fa', borderWidth: 1 },
-                    '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(96, 165, 250, 0.28), 0 0 24px rgba(96, 165, 250, 0.35)' },
-                  },
-                  '& input::placeholder': { color: 'rgba(226, 232, 240, 0.6)', opacity: 1 },
-                  '& input[type="search"]::-webkit-search-cancel-button': { filter: 'invert(1)', cursor: 'pointer' },
-                }}
-              />
-            </Box>
-
-            <Typography variant="caption" sx={{ display: 'block', mb: 1, color: galaxy.muted }}>
-              Showing {filteredRows.length} of {allRows.length} rows
-            </Typography>
-
-            <TableContainer
-              component={Paper}
-              sx={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                backdropFilter: 'blur(10px)',
-                border: `1px solid ${galaxy.border}`,
-                borderRadius: 3,
-                boxShadow: '0 0 40px rgba(37, 99, 235, 0.25)',
-              }}
-            >
-              <Table sx={{ minWidth: 100}} aria-label="TDS rate chart">
-                <TableHead sx={{ background: galaxy.headGradient }}>
-                  <TableRow>
-                    <StyledTableCell align="center">Section Code</StyledTableCell>
-                    <StyledTableCell align="center">
-                      Old Section
-                      <br />
-                      (Income-tax Act, 1961)
-                    </StyledTableCell>
-                    <StyledTableCell align="center">
-                      New Section
-                      <br />
-                      (Income-tax Act, 2025)
-                    </StyledTableCell>
-                    <StyledTableCell>Nature of Payment Made To Residents (Section - Description)</StyledTableCell>
-                    <StyledTableCell align="center">Threshold (₹)</StyledTableCell>
-                    <StyledTableCell align="center">Individual / HUF</StyledTableCell>
-                    <StyledTableCell align="center">Other than Individual / HUF</StyledTableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {filteredRows.length === 0 ? (
-                    <StyledTableRow>
-                      <StyledTableCell colSpan={7} align="center" sx={{ py: 5, color: galaxy.muted }}>
-                        No results found for "{query}". Try a section number (e.g. 194C) or a keyword (e.g. rent).
-                      </StyledTableCell>
-                    </StyledTableRow>
-                  ) : (
-                    filteredRows.map((row) => (
-                      <StyledTableRow key={row.id}>
-                        <StyledTableCell component="th" scope="row" align="center" sx={{ color: '#ffffff', fontWeight: 700 }}>
-                          {row.code}
-                        </StyledTableCell>
-                        <StyledTableCell align="center" sx={{ color: galaxy.oldSection, fontWeight: 600 }}>
-                          {row.old}
-                        </StyledTableCell>
-                        <StyledTableCell align="center" sx={{ color: galaxy.newSection }}>
-                          {row.sec}
-                        </StyledTableCell>
-                        <StyledTableCell sx={multiline}>{row.nature}</StyledTableCell>
-                        <StyledTableCell align="center" sx={multiline}>
-                          {formatThreshold(row.threshold)}
-                        </StyledTableCell>
-                        <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
-                          {row.ind}
-                        </StyledTableCell>
-                        <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
-                          {row.other}
-                        </StyledTableCell>
-                      </StyledTableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-
-            <Alert
-              severity="info"
-              sx={{
-                mt: 3,
-                color: '#e0f2fe',
-                backgroundColor: 'rgba(56, 189, 248, 0.10)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
-                backdropFilter: 'blur(6px)',
-                '& .MuiAlert-icon': { color: '#38bdf8' },
-              }}
-            >
-              <AlertTitle>Note :- Tax Rates where PAN is Invalid/Inoperative/Not Available.</AlertTitle>
-              Section 397 of Income-tax Act, 2025 provides that irrespective of anything contained in any other provision
-              of this Act, every person, entitled to receive any amount on which tax is deductible, shall furnish his valid
-              Permanent Account Number to the person responsible for deducting tax, in case of failing tax shall be
-              deducted at the higher of the following rates, namely:-
-              <br />
-              (i) at the rate specified in the relevant provision of this Act; or
-              <br />
-              (ii) at the rate or rates in force; or
-              <br />
-              (iii) at the rate of 5% where tax is required to be deducted under section 393(1) [Table: Sl. No. 8(ii) or
-              8(v)]; or 20% in any other case;
-            </Alert>
-          </>
-        ) : (
-          <>
-            {/* Heading */}
-            <Box sx={{ mb: 3 }}>
-              <Typography
-                variant="h4"
-                component="h1"
-                sx={{
-                  fontWeight: 700,
-                  background: 'linear-gradient(90deg, #bfdbfe 0%, #60a5fa 55%, #67e8f9 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
+                  backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                  backdropFilter: 'blur(10px)',
+                  border: `1px solid ${galaxy.border}`,
+                  borderRadius: 3,
+                  boxShadow: '0 0 40px rgba(37, 99, 235, 0.25)',
                 }}
               >
-                Surcharge Rate Chart
-              </Typography>
-              <Typography variant="body2" sx={{ mt: 0.5, color: galaxy.muted }}>
-                FY 2026-27 — Form 144, Deductee Category (Non-Resident). "Yes" = deductee opting out of the
-                taxation regime u/s 202(7) (Old Tax Regime); "No" = deductee not opting out (New Tax Regime).
-              </Typography>
-            </Box>
-
-            <Typography variant="caption" sx={{ display: 'block', mb: 1, color: galaxy.muted }}>
-              Showing {surchargeRows.length} rows
-            </Typography>
-
-            <TableContainer
-              component={Paper}
-              sx={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                backdropFilter: 'blur(10px)',
-                border: `1px solid ${galaxy.border}`,
-                borderRadius: 3,
-                boxShadow: '0 0 40px rgba(37, 99, 235, 0.25)',
-              }}
-            >
-              <Table sx={{ minWidth: 100 }} aria-label="Surcharge rate chart">
-                <TableHead sx={{ background: galaxy.headGradient }}>
-                  <TableRow>
-                    <StyledTableCell align="center">S.No.</StyledTableCell>
-                    <StyledTableCell align="center">Form Type</StyledTableCell>
-                    <StyledTableCell>Section</StyledTableCell>
-                    <StyledTableCell>Deductee Category (Non-Resident)</StyledTableCell>
-                    <StyledTableCell align="center">
-                      Rate of Surcharge — Old Tax Regime
-                      <br />
-                      (opted out u/s 202(7): Yes)
-                    </StyledTableCell>
-                    <StyledTableCell align="center">
-                      Rate of Surcharge — New Tax Regime
-                      <br />
-                      (opted out u/s 202(7): No)
-                    </StyledTableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {surchargeRows.map((row) => (
-                    <StyledTableRow key={row.id}>
-                      <StyledTableCell component="th" scope="row" align="center" sx={{ color: '#ffffff', fontWeight: 700 }}>
-                        {row.sno}
+                <Table sx={{ minWidth: 100 }} aria-label="Surcharge rate chart">
+                  <TableHead sx={{ background: galaxy.headGradient }}>
+                    <TableRow>
+                      <StyledTableCell align="center">S.No.</StyledTableCell>
+                      <StyledTableCell align="center">Form Type</StyledTableCell>
+                      <StyledTableCell>Section</StyledTableCell>
+                      <StyledTableCell>Deductee Category (Non-Resident)</StyledTableCell>
+                      <StyledTableCell align="center">
+                        Rate of Surcharge — Old Tax Regime
+                        <br />
+                        (opted out u/s 202(7): Yes)
                       </StyledTableCell>
-                      <StyledTableCell align="center" sx={{ color: galaxy.oldSection, fontWeight: 600 }}>
-                        Form 144
+                      <StyledTableCell align="center">
+                        Rate of Surcharge — New Tax Regime
+                        <br />
+                        (opted out u/s 202(7): No)
                       </StyledTableCell>
-                      <StyledTableCell sx={{ ...multiline, color: galaxy.newSection }}>{row.section}</StyledTableCell>
-                      <StyledTableCell sx={multiline}>{row.category}</StyledTableCell>
-                      <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
-                        {row.oldRegime}
-                      </StyledTableCell>
-                      <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
-                        {row.newRegime}
-                      </StyledTableCell>
-                    </StyledTableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </>
-        )}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {surchargeRows.map((row) => (
+                      <StyledTableRow key={row.id}>
+                        <StyledTableCell component="th" scope="row" align="center" sx={{ color: '#ffffff', fontWeight: 700 }}>
+                          {row.sno}
+                        </StyledTableCell>
+                        <StyledTableCell align="center" sx={{ color: galaxy.oldSection, fontWeight: 600 }}>
+                          Form 144
+                        </StyledTableCell>
+                        <StyledTableCell sx={{ ...multiline, color: galaxy.newSection }}>{row.section}</StyledTableCell>
+                        <StyledTableCell sx={multiline}>{row.category}</StyledTableCell>
+                        <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
+                          {row.oldRegime}
+                        </StyledTableCell>
+                        <StyledTableCell align="center" sx={{ ...multiline, color: galaxy.rate, fontWeight: 600 }}>
+                          {row.newRegime}
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </>
+          )}
+        </Box>
       </Box>
     </Box>
   );
